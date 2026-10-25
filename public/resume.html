@@ -96,7 +96,7 @@
   .sep { color: #bbb; margin: 0 6px; }
 
   /* ── Sections ────────────────────────────────────────── */
-  .section { margin-top: 8px; }
+  .section { margin-top: 16px; }
   .section h2 {
     font-size: 13px;
     font-weight: 700;
@@ -141,14 +141,14 @@
   .inline-list { font-size: 10.6px; line-height: 1.5; margin: 0; color: var(--body); }
 
   /* ── Print ───────────────────────────────────────────── */
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 11mm 0; }
   @media print {
     html, body { background: #fff; }
     .toolbar { display: none !important; }
     .page {
       width: auto;
       margin: 0;
-      padding: 9mm 13mm;
+      padding: 0 13mm;
       box-shadow: none;
     }
     .entry, li { break-inside: avoid; }
@@ -168,7 +168,7 @@
 
     <header class="resume-header">
       <h1 class="name">Sunny Kishor Singh</h1>
-      <p class="title">Full Stack Developer | React, Next.js, TypeScript, Android (Kotlin)</p>
+      <p class="title">Full Stack Developer | React, Next.js, TypeScript, Node.js, React Native (Android)</p>
       <div class="contact">
         <div>
           India <span class="sep">|</span>
@@ -188,12 +188,11 @@
     <section class="section">
       <h2>Professional Summary</h2>
       <p class="summary">
-        3+ years building web and mobile products, from client sites to self-built apps used by real people.
-        Lead frontend work at DraftssTech; previously spent two years at Sukan (Netherlands), promoted to
-        Senior Web Developer overseeing architecture, performance, and a small team. Outside client work, ship
-        and maintain self-built apps end-to-end — including OliverFlix (Android, on-device stream playback)
-        and Instalaz (AI-assisted social scheduler) — handling everything from architecture to release.
-        Comfortable owning a project from idea to production in fast-paced, collaborative environments.
+        Full-stack developer with 3+ years of experience building websites, web apps and Android apps with React,
+        Next.js, TypeScript and Node.js, including production SaaS with background job queues, scheduling and AI features. Currently lead frontend work at DraftssTech. Spent nearly two years at
+        Sukan (Netherlands), where I was promoted to Senior Web Developer and owned architecture, performance and
+        a small team. Outside client work I build and run my own products end to end, including Instalaz, PracandyWalls,
+        Fresta and OliverFlix, from first commit to release and the marketing site that sells them.
       </p>
     </section>
 
@@ -203,65 +202,112 @@
       <div class="entry">
         <p class="head">Frontend Developer | DraftssTech Applications Pvt. Ltd. | Jul 2025 – Present</p>
         <ul>
-          <li>Lead and execute frontend projects using React, Next.js, Webflow, WordPress, Shopify, and Framer.</li>
-          <li>Collaborate with cross-functional teams to ensure UI/UX best practices and design consistency.</li>
-          <li>Manage and mentor developers when needed, ensuring code quality and timely delivery.</li>
-          <li>Deliver high-performance, responsive websites optimized for speed and SEO.</li>
+          <li>Lead frontend development for client sites and web apps in React, Next.js, Webflow, WordPress, Shopify and Framer.</li>
+          <li>Turn designs into responsive, accessible interfaces and keep UI consistent across projects.</li>
+          <li>Review code and guide other developers on project work.</li>
+          <li>Tune page speed and on-page SEO before each launch.</li>
         </ul>
       </div>
 
       <div class="entry">
-        <p class="head">Senior Web Developer (Remote) | Sukan (Netherlands) | Nov 2023 – Dec 2025</p>
+        <p class="head">Senior Web Developer (Remote) | Sukan (Netherlands) | Nov 2023 – Jul 2025</p>
         <ul>
-          <li>Promoted to Senior Web Developer (Feb 2025) after 15 months as Web Developer &amp; Visual Designer; owned end-to-end WordPress architecture, code quality, performance, and security.</li>
-          <li>Built custom themes, plugins, and client integrations; developed front-end interfaces with HTML5, CSS3, JavaScript, and jQuery aligned to design wireframes.</li>
-          <li>Mentored junior developers and collaborated with designers and content teams to deliver robust, user-focused solutions.</li>
-          <li>Integrated third-party tools (HubSpot, Stripe, PayPal) and custom APIs for marketing automation and reporting.</li>
-          <li>Implemented advanced caching, CDN, and Core Web Vitals optimizations to cut load times and improve UX.</li>
-          <li>Managed Git-based version control, CI/CD deployments, and site migrations across staging and production; translated client requirements into technical specs.</li>
+          <li>Promoted to Senior Web Developer in Feb 2025 after 15 months as Web Developer &amp; Visual Designer; took ownership of WordPress architecture, code quality, performance and security.</li>
+          <li>Developed custom WordPress themes and plugins from design wireframes using HTML5, CSS3, JavaScript and jQuery.</li>
+          <li>Connected HubSpot, Stripe, PayPal and custom APIs for marketing automation and reporting.</li>
+          <li>Reduced page load times through caching, CDN setup and Core Web Vitals fixes.</li>
+          <li>Trained junior developers and worked with designers and content teams on client launches.</li>
+          <li>Ran Git workflows, CI/CD deployments and staging-to-production migrations; wrote technical specs from client requirements.</li>
         </ul>
       </div>
 
       <div class="entry">
         <p class="head">Freelance Web Developer | India (Remote) | 2021 – 2023</p>
         <ul>
-          <li>Built custom WordPress and WooCommerce websites for clients in e-commerce, personal brands, and services industries.</li>
-          <li>Customized PHP functions, hooks, and shortcodes for dynamic functionality and admin flexibility.</li>
-          <li>Automated product flows and integrated Razorpay, Stripe, and PayPal payment gateways.</li>
-          <li>Created responsive landing pages and blogs, improving conversion rates and engagement.</li>
-          <li>Provided end-to-end project delivery including hosting setup, analytics, SEO, and client handoff.</li>
+          <li>Created WordPress and WooCommerce sites for e-commerce, personal brand and service businesses.</li>
+          <li>Extended sites with custom PHP functions, hooks and shortcodes.</li>
+          <li>Set up Razorpay, Stripe and PayPal payments and automated product flows.</li>
+          <li>Designed responsive landing pages and blogs aimed at conversions.</li>
+          <li>Handled hosting, analytics, SEO and client handoff on every project.</li>
         </ul>
       </div>
     </section>
 
     <section class="section">
-      <h2>Projects</h2>
-      <ul class="proj">
-        <li><b>OliverFlix</b> — Android app unifying six streaming services and 1,000+ live TV channels in one home screen, with on-device media playback, ~1s cached loads, and self-updating content. <i>(Kotlin, Android)</i></li>
-        <li><b>Instalaz</b> — Full-stack social media scheduler with an AI post composer (multi-model fallback), multi-platform auto-publishing, and a background job queue. <i>(Next.js, TypeScript, PostgreSQL, Redis)</i></li>
-        <li><b>Groovix</b> — Cross-platform music player (React Native, native Android build) with a real-time collaborative &quot;Jam Room&quot; — shared queue, live voting, Supabase-backed sync — plus a self-updating client and offline downloads. <i>(React Native, Supabase, Kotlin)</i></li>
-        <li><b>YoYoMusic</b> — Real-time, community-powered music room where users join, queue songs, and vote to play/skip. Built with HTML, CSS, JavaScript, Node.js. Features real-time sync, voting, and live playback. <a href="https://github.com/Swotboysandy/yoyomusic">GitHub</a> <span class="sep">·</span> <a href="https://yoyomusic.onrender.com/">Live Demo</a></li>
-      </ul>
+      <h2>Products &amp; Projects</h2>
+
+      <div class="entry">
+        <p class="head">Instalaz | Social Scheduling &amp; Automation SaaS | <a href="https://instalaz.pracandy.com/">instalaz.pracandy.com</a></p>
+        <ul>
+          <li>Sole developer of a multi-account Instagram and Threads scheduler: posts, Reels, carousels and Stories queued from a media library and published automatically <i>(Next.js 16, React 19, TypeScript, Prisma, PostgreSQL, Redis, BullMQ, NextAuth)</i>.</li>
+          <li>Built a deterministic one-minute scheduler tick with per-slot cursors that replays missed slots and recovers stale jobs, so scheduled posts still go out on time across process restarts and downtime.</li>
+          <li>Built the publishing path on signed, expiring media URLs, with media fingerprinting that blocks accidental reposts of the same file.</li>
+          <li>Shipped an AI layer for captions, carousels, hashtags, ideas, replies and virality scoring that falls back across four model providers with per-user usage caps, plus an agentic assistant with tool calling and an MCP endpoint.</li>
+          <li>Added analytics with CSV export and best-time-to-post insights, a real-time notification and alerting pipeline, subscription and billing states, encrypted account tokens, rate limiting and Sentry error monitoring.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <p class="head">PracandyWalls | Android Wallpaper App | <a href="https://walls.pracandy.com/">walls.pracandy.com</a></p>
+        <ul>
+          <li>Built and released an HD and 4K wallpaper app end to end <i>(React Native 0.82, React 19, TypeScript, Zustand, MMKV)</i>.</li>
+          <li>Wrote the Kotlin native modules the app depends on: a wallpaper module that sets home and lock screens instantly with no crop step, and an in-app review module.</li>
+          <li>Aggregated the catalog from licensed and public-domain image APIs, with a masonry feed, category drawer, search suggestions, daily pick, similar-feed discovery and per-size downloads.</li>
+          <li>Added Google Sign-In with Firebase auth, analytics and push messaging, account-synced favorites and likes, interest signals, Razorpay payments, and in-app update, rating, consent and feedback prompts.</li>
+          <li>Built the marketing site too (Next.js): GA4 behind a consent banner, click tracking, blog, comparison page, generated OG images, sitemap, robots and llms.txt.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <p class="head">Fresta | Long Video to YouTube Shorts Automation | <a href="https://fresta.pracandy.com/">fresta.pracandy.com</a></p>
+        <ul>
+          <li>Built a pipeline that turns recordings and stream VODs into vertical Shorts: clip selection, script writing, narration, word-by-word animated captions, music beds, moving watermark and 1080x1920 export.</li>
+          <li>Next.js and TypeScript front end with Remotion rendering; Python workers handle source ingest, clipping, scene generation, Whisper transcription for captions, and a dedup guard that stops a source being reused <i>(FFmpeg, MoviePy)</i>.</li>
+          <li>Integrated six text-to-speech engines behind one interface with voice preview and per-scene regeneration.</li>
+          <li>Wired YouTube OAuth for multiple channels, then upload, scheduling, privacy control and performance pull-back so finished Shorts post to the right channel on a plan.</li>
+          <li>Shipped the marketing site in Astro with FAQ schema written against the questions buyers actually search.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <p class="head">Pracandy Platform | Multi-Site Monorepo &amp; Internal Admin | <a href="https://pracandy.com/">pracandy.com</a></p>
+        <ul>
+          <li>One Next.js 16 codebase serving the company site and every product subdomain <i>(TypeScript, Supabase, PostgreSQL, Firebase Admin, Tailwind, Vercel)</i>.</li>
+          <li>Built the internal admin: traffic and analytics dashboards, blog publishing, subscribers, waitlist, payments, broadcast email, comment moderation, YouTube and per-product content automation, and CSV exports.</li>
+          <li>Ran an SEO, metadata and mobile audit across all subdomains and repaired the findings; added per-site robots, sitemaps and llms.txt, and cross-origin handling for the account portal API.</li>
+        </ul>
+      </div>
+
+      <div class="entry">
+        <p class="head">Other Projects</p>
+        <ul class="proj">
+          <li><b>OliverFlix:</b> Android streaming and live TV app with a catalog browser and a custom video player. Sole developer of the app and two serverless backends. Halved episode load times by removing duplicate requests and cut image data by around 50%. <i>(React Native, TypeScript, Kotlin, Vercel)</i></li>
+          <li><b>Groovix:</b> Music player with a real-time Jam Room (shared queue, live voting, Supabase sync), offline downloads and in-app updates. <i>(React Native, Supabase, Kotlin)</i></li>
+          <li><b>YoYoMusic:</b> Community music room where users queue songs and vote to play or skip, synced in real time. <i>(JavaScript, Node.js)</i> <a href="https://github.com/Swotboysandy/yoyomusic">GitHub</a> <span class="sep">&middot;</span> <a href="https://yoyomusic.onrender.com/">Live Demo</a></li>
+        </ul>
+      </div>
     </section>
 
     <section class="section">
       <h2>Technical Skills</h2>
       <ul class="skills">
-        <li><b>Front-End:</b> React, Next.js, JavaScript (ES6+), TypeScript, HTML5, CSS3, jQuery, GSAP, Framer, responsive UI/UX</li>
+        <li><b>Front-End:</b> React, Next.js, Astro, JavaScript (ES6+), TypeScript, HTML5, CSS3, Tailwind, jQuery, GSAP, Framer, responsive UI/UX, accessibility (WCAG, ARIA)</li>
         <li><b>CMS &amp; E-commerce:</b> WordPress, WooCommerce, Webflow, Shopify, custom themes &amp; plugins</li>
-        <li><b>Back-End:</b> PHP, Node.js, REST APIs, MySQL, PostgreSQL, Prisma, Laravel, Supabase</li>
-        <li><b>Mobile Development:</b> Android (Kotlin), React Native, WebView integrations, Lottie animations, native builds &amp; releases</li>
-        <li><b>Real-Time &amp; AI:</b> WebSockets, Socket.io, Supabase Realtime, collaborative apps, LLM integration (multi-model fallback)</li>
-        <li><b>Integrations:</b> HubSpot, Google Analytics, Stripe, PayPal, Razorpay, SMTP, CRMs</li>
-        <li><b>Tools &amp; Deployment:</b> Git, GitHub, VS Code, Android Studio, Vercel, Render, Redis, Photoshop, Canva</li>
+        <li><b>Back-End:</b> PHP, Node.js, Python, REST APIs, MySQL, PostgreSQL, Prisma, Redis, BullMQ, background jobs &amp; cron scheduling, authentication (NextAuth, OAuth), Docker, Laravel, Supabase, Firebase</li>
+        <li><b>Mobile Development:</b> React Native, Android (Kotlin native modules), Firebase auth, analytics &amp; push messaging, Zustand, MMKV, WebView integrations, Lottie animations, native builds &amp; store releases</li>
+        <li><b>Real-Time &amp; AI:</b> WebSockets, Socket.io, Supabase Realtime, collaborative apps, LLM integration (multi-provider fallback, tool calling, MCP), Whisper transcription, text-to-speech, FFmpeg and Remotion video pipelines</li>
+        <li><b>Testing &amp; Quality:</b> Jest, Vitest, ESLint, Sentry error monitoring, code review, Git-based CI/CD</li>
+        <li><b>Analytics &amp; Tracking:</b> Google Tag Manager (custom events, triggers, variables, dataLayer), GA4, Meta Pixel, Google Ads conversion tracking, UTM/campaign attribution, technical SEO (Core Web Vitals, schema markup, sitemaps)</li>
+        <li><b>Integrations:</b> HubSpot, Stripe, PayPal, Razorpay, Google, Meta and YouTube APIs with OAuth, REST APIs, webhooks, SMTP, CRMs</li>
+        <li><b>Tools &amp; Deployment:</b> Git, GitHub, VS Code, Android Studio, Vercel, Render, Docker, Photoshop, Canva</li>
       </ul>
     </section>
 
     <section class="section">
       <h2>Education</h2>
       <ul>
-        <li><b>Master of Computer Applications (MCA)</b> — VIT Vellore (in progress, expected 2027)</li>
-        <li><b>Bachelor of Computer Applications (BCA)</b> — MGM College of IT &amp; Management, Patna (2024)</li>
+        <li><b>Master of Computer Applications (MCA)</b>, VIT Vellore (in progress, expected 2027)</li>
+        <li><b>Bachelor of Computer Applications (BCA)</b>, MGM College of IT &amp; Management, Patna (2024)</li>
       </ul>
     </section>
 
