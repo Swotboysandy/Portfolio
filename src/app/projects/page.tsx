@@ -5,48 +5,66 @@ import FadeContent from "../components/animations/FadeContent";
 import TiltedCard from "../components/animations/TiltedCard";
 import SectionLabel from "../components/section-label";
 import InfiniteMenu from "@/components/ui/infinite-menu";
+import { TechPill } from "../components/tech-icons";
 
 const ProjectsPage = () => {
     const projects = [
         {
+            title: "Instalaz",
+            description: "A social scheduling SaaS. Posts, Reels, carousels and Stories queue from one media library and publish themselves. A scheduler tick replays missed slots and recovers stale jobs, so nothing is silently dropped, and an AI layer drafts captions, ideas and replies with fallback across four model providers.",
+            tech: ["Next.js", "TypeScript", "PostgreSQL", "Prisma", "Redis"],
+            caseUrl: "/projects/instalaz",
+            liveUrl: "https://instalaz.pracandy.com/"
+        },
+        {
+            title: "Fresta",
+            description: "Turns long recordings and stream VODs into vertical Shorts on autopilot: clip selection, narration, word-by-word captions, music beds and a 1080x1920 render, then scheduled straight to your channel. Six voice engines behind one interface.",
+            tech: ["Next.js", "TypeScript", "Python", "Astro"],
+            liveUrl: "https://fresta.pracandy.com/"
+        },
+        {
+            title: "PracandyWalls",
+            description: "An HD and 4K wallpaper app for Android, built end to end. Custom Kotlin native modules set the home and lock screen instantly with no crop step, with account-synced favourites, a masonry feed and discovery that learns what you like.",
+            tech: ["React Native", "Kotlin", "Android", "Firebase"],
+            repoUrl: "https://github.com/Swotboysandy/pracandywalls",
+            liveUrl: "https://walls.pracandy.com/"
+        },
+        {
+            title: "Pracandy Platform",
+            description: "One Next.js codebase serving the company site and every product subdomain, plus the internal admin behind it: traffic dashboards, blog publishing, subscribers, waitlists, payments, broadcast email and per-product content automation.",
+            tech: ["Next.js", "TypeScript", "PostgreSQL", "Supabase", "Vercel"],
+            liveUrl: "https://pracandy.com/"
+        },
+        {
             title: "OliverFlix",
-            description: "Six streaming services, 1,000+ live channels, and a nostalgia vault behind one home screen — with on-device stream decryption and self-updating content.",
-            tech: ["Android", "Scraper", "On-device crypto"],
+            description: "A streaming and live TV app for Android with a catalogue browser and a custom player. Sole developer of the app and two serverless backends. Halved episode load times by cutting duplicate requests and reduced image data by around half.",
+            tech: ["React Native", "TypeScript", "Kotlin"],
             caseUrl: "/projects/oliverflix"
         },
         {
-            title: "Instalaz",
-            description: "A social media scheduling & automation tool — an AI composer drafts posts per platform, one calendar fills your slots, and a background queue auto-publishes across Instagram, Facebook, YouTube, Reddit and more.",
-            tech: ["Next.js", "PostgreSQL", "Redis Queue", "AI"],
-            caseUrl: "/projects/instalaz"
+            title: "Groovix",
+            description: "A music player with a real-time Jam Room: a shared queue, live voting on what plays next, and state synced across everyone in the room. Offline downloads and in-app updates on top.",
+            tech: ["React Native", "Supabase", "Kotlin"]
         },
         {
             title: "YoYoMusic",
-            description: "Real-time music room with live sync, voting system, and collaborative playback using WebSockets.",
+            description: "A community music room where people queue songs and vote to play or skip, synced live across every listener.",
             tech: ["Node.js", "WebSockets", "JavaScript"],
             repoUrl: "https://github.com/Swotboysandy/yoyomusic",
             liveUrl: "https://yoyomusic.onrender.com/"
         },
         {
             title: "Cinemates",
-            description: "Watch videos together with friends in real-time! Sync YouTube and MP4 files while video chatting.",
-            tech: ["React", "WebRTC", "Node.js"],
+            description: "Watch videos together in real time. Syncs YouTube and MP4 playback between friends while they video chat.",
+            tech: ["React", "WebSockets", "Node.js"],
             repoUrl: "https://github.com/Swotboysandy/cinemates"
         },
         {
-            title: "PracandyWalls",
-            description: "Wallpaper app with curated collections and smooth animations for Android.",
-            tech: ["Kotlin", "Android"],
-            repoUrl: "https://github.com/Swotboysandy/pracandywalls",
-            liveUrl: "https://pracandywalls.vercel.app/"
-        },
-        {
             title: "Portfolio",
-            description: "Personal portfolio with Next.js, dark theme, and responsive design.",
+            description: "This site. Built on Next.js with a hand-rolled motion layer, smooth scrolling and a WebGL gallery for the 3D work.",
             tech: ["Next.js", "TypeScript", "Tailwind"],
             repoUrl: "https://github.com/Swotboysandy/Portfolio"
         },
-        // Adding more placeholders if needed, but for now matching the featured ones is a good start + maybe a link to github for "even more".
     ];
 
     return (
@@ -81,15 +99,13 @@ const ProjectsPage = () => {
                                 <div className="group rounded-xl border border-neutral-300/70 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/30 px-5 py-4 transition-colors hover:border-neutral-400 dark:hover:border-zinc-700">
                                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                                         <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-2">
+                                            <div className="mb-2 flex flex-wrap items-center gap-2">
                                                 <h3 className="text-neutral-900 dark:text-white text-base font-medium group-hover:text-[#a78bfa] transition-colors">
                                                     {project.title}
                                                 </h3>
-                                                <div className="flex gap-1.5">
+                                                <div className="flex flex-wrap gap-1.5">
                                                     {project.tech.map((t, i) => (
-                                                        <span key={i} className="text-[10px] px-2 py-0.5 bg-neutral-200/70 dark:bg-zinc-800/50 text-neutral-600 dark:text-zinc-500 rounded-full border border-neutral-300/70 dark:border-zinc-800/50">
-                                                            {t}
-                                                        </span>
+                                                        <TechPill key={i} label={t} />
                                                     ))}
                                                 </div>
                                             </div>
