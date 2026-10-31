@@ -2,6 +2,8 @@ import type { IconType } from "react-icons";
 import {
   SiAndroid,
   SiAstro,
+  SiElectron,
+  SiFfmpeg,
   SiExpo,
   SiFirebase,
   SiJavascript,
@@ -43,6 +45,8 @@ export const techIcons: Record<string, IconType> = {
   Firebase: SiFirebase,
   Supabase: SiSupabase,
   Astro: SiAstro,
+  Electron: SiElectron,
+  FFmpeg: SiFfmpeg,
   Tailwind: SiTailwindcss,
   Vercel: SiVercel,
   WebSockets: SiSocketdotio,

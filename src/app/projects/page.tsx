@@ -20,6 +20,7 @@ const ProjectsPage = () => {
             title: "Fresta",
             description: "Turns long recordings and stream VODs into vertical Shorts on autopilot: clip selection, narration, word-by-word captions, music beds and a 1080x1920 render, then scheduled straight to your channel. Six voice engines behind one interface.",
             tech: ["Next.js", "TypeScript", "Python", "Astro"],
+            caseUrl: "/projects/fresta",
             liveUrl: "https://fresta.pracandy.com/"
         },
         {
@@ -36,6 +37,18 @@ const ProjectsPage = () => {
             liveUrl: "https://pracandy.com/"
         },
         {
+            title: "GamingCap",
+            description: "A desktop montage maker for Windows and Mac. Point it at a raw gameplay recording and it finds your kills in BGMI, Valorant, Free Fire and COD Mobile, cuts them, and exports one montage. Electron shell, Next.js interface, Python detection backend.",
+            tech: ["Electron", "Next.js", "Python", "TypeScript"],
+            liveUrl: "https://gamingcap.pracandy.com/"
+        },
+        {
+            title: "Anyway",
+            description: "An Android app for goals you keep putting off. Set a deadline, stake money on it, then prove you did it. Free unless you miss, which is the entire point.",
+            tech: ["React Native", "Android", "Firebase"],
+            liveUrl: "https://anyway.pracandy.com/"
+        },
+        {
             title: "OliverFlix",
             description: "A streaming and live TV app for Android with a catalogue browser and a custom player. Sole developer of the app and two serverless backends. Halved episode load times by cutting duplicate requests and reduced image data by around half.",
             tech: ["React Native", "TypeScript", "Kotlin"],
@@ -44,7 +57,8 @@ const ProjectsPage = () => {
         {
             title: "Groovix",
             description: "A music player with a real-time Jam Room: a shared queue, live voting on what plays next, and state synced across everyone in the room. Offline downloads and in-app updates on top.",
-            tech: ["React Native", "Supabase", "Kotlin"]
+            tech: ["React Native", "Supabase", "Kotlin"],
+            repoUrl: "https://github.com/Swotboysandy/groovix"
         },
         {
             title: "YoYoMusic",
