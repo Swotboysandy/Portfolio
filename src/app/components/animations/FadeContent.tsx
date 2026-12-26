@@ -1,6 +1,5 @@
 "use client";
-import { ReactNode } from "react";
-import { motion } from "motion/react";
+import { ReactNode, useEffect, useRef } from "react";
 
 interface FadeContentProps {
     children: ReactNode;
@@ -11,10 +10,10 @@ interface FadeContentProps {
 }
 
 const OFFSET = {
-    up: { y: 20 },
-    down: { y: -20 },
-    left: { x: 20 },
-    right: { x: -20 },
+    up: "translateY(20px)",
+    down: "translateY(-20px)",
+    left: "translateX(20px)",
+    right: "translateX(-20px)",
 } as const;
 
 const FadeContent = ({
@@ -24,17 +23,37 @@ const FadeContent = ({
     className = "",
     direction = "up",
 }: FadeContentProps) => {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const el = ref.current;
+        // Server HTML stays readable. Only animate content still below the fold.
+        if (!el || !el.animate || typeof IntersectionObserver === "undefined" ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            el.getBoundingClientRect().top < window.innerHeight) return;
+
+        const entrance = el.animate(
+            [{ opacity: 0, transform: OFFSET[direction] }, { opacity: 1, transform: "none" }],
+            { duration, delay, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+        );
+        entrance.pause();
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                observer.disconnect();
+                entrance.play();
+            }
+        }, { rootMargin: "0px 0px -10% 0px" });
+        observer.observe(el);
+        return () => {
+            observer.disconnect();
+            entrance.cancel();
+        };
+    }, [delay, direction, duration]);
+
     return (
-        <motion.div
-            className={`fade-content ${className}`}
-            initial={{ opacity: 0, ...OFFSET[direction] }}
-            whileInView={{ opacity: 1, x: 0, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            // Only opacity + transform animate — both run on the GPU compositor.
-            transition={{ duration: duration / 1000, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div ref={ref} className={`fade-content ${className}`}>
             {children}
-        </motion.div>
+        </div>
     );
 };
 

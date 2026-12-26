@@ -474,7 +474,8 @@ class ArcballControl {
         canvas.addEventListener('pointerdown', (e) => {
             if (!e.isPrimary || pointer !== null) return;
             pointer = e.pointerId;
-            vec2.set(this.pointerPos, e.clientX, e.clientY);
+            // Project in canvas-local CSS pixels, independent of viewport and scroll offsets.
+            vec2.set(this.pointerPos, e.offsetX, e.offsetY);
             vec2.copy(this.previousPointerPos, this.pointerPos);
             // Let the browser handle vertical touch swipes without starting a drag.
             if (e.pointerType !== 'touch') {
@@ -485,7 +486,9 @@ class ArcballControl {
         const release = (e: PointerEvent) => {
             if (pointer !== e.pointerId) return;
             pointer = null;
+            if (!this.isPointerDown) return;
             this.isPointerDown = false;
+            wake();
         };
         canvas.addEventListener('pointerup', release, options);
         canvas.addEventListener('pointerleave', release, options);
@@ -494,14 +497,14 @@ class ArcballControl {
         canvas.addEventListener('pointermove', (e) => {
             if (pointer !== e.pointerId) return;
             if (!this.isPointerDown) {
-                const dx = Math.abs(e.clientX - this.pointerPos[0]);
-                const dy = Math.abs(e.clientY - this.pointerPos[1]);
+                const dx = Math.abs(e.offsetX - this.pointerPos[0]);
+                const dy = Math.abs(e.offsetY - this.pointerPos[1]);
                 if (Math.max(dx, dy) < 6) return;
                 if (dy >= dx) return release(e);
                 this.isPointerDown = true;
-                wake();
             }
-            vec2.set(this.pointerPos, e.clientX, e.clientY);
+            vec2.set(this.pointerPos, e.offsetX, e.offsetY);
+            wake();
         }, options);
         canvas.style.touchAction = 'pan-y pinch-zoom';
     }
@@ -748,9 +751,9 @@ class InfiniteGridMenu {
         this.#render();
 
         // Sleep once inertia, snapping and camera zoom have settled.
-        const snap = this.control.snapTargetDirection;
-        if (this.control.isPointerDown || this.smoothRotationVelocity > 0.0001 ||
-            Math.abs(this.camera.position[2] - 3 * this.scaleFactor) > 0.0001 ||
+        const snap = this.control.isPointerDown ? null : this.control.snapTargetDirection;
+        if (this.smoothRotationVelocity > 0.0001 ||
+            Math.abs(this.camera.position[2] - this.#restingCameraZ) > 0.0001 ||
             (snap && vec3.squaredDistance(snap, this.control.snapDirection) > 0.000001)) {
             this.#requestDraw();
         } else {
@@ -980,10 +983,14 @@ class InfiniteGridMenu {
         mat4.invert(this.camera.matrices.inversProjection, this.camera.matrices.projection);
     }
 
+    get #restingCameraZ() {
+        return 3 * this.scaleFactor + (this.control.isPointerDown ? 2.5 : 0);
+    }
+
     #onControlUpdate(deltaTime: number) {
         const timeScale = deltaTime / this.TARGET_FRAME_DURATION + 0.0001;
         let damping = 5 / timeScale;
-        let cameraTargetZ = 3 * this.scaleFactor;
+        let cameraTargetZ = this.#restingCameraZ;
 
         const isMoving = this.control.isPointerDown || Math.abs(this.smoothRotationVelocity) > 0.01;
 
@@ -1004,7 +1011,7 @@ class InfiniteGridMenu {
                 this.control.snapTargetDirection = snapDirection;
             }
         } else {
-            cameraTargetZ += this.control.rotationVelocity * 80 + 2.5;
+            cameraTargetZ += this.control.rotationVelocity * 80;
             damping = 7 / timeScale;
         }
 
@@ -1128,15 +1135,6 @@ export default function InfiniteMenu({ items = defaultItems, scale = 1.0 }: { it
         );
     }
 
-    const handleButtonClick = () => {
-        if (!activeItem?.link) return;
-        if (activeItem.link.startsWith('http')) {
-            window.open(activeItem.link, '_blank');
-        } else {
-            console.log('Internal route:', activeItem.link);
-        }
-    };
-
     return (
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
             <canvas id="infinite-grid-menu-canvas" ref={canvasRef} />
@@ -1147,9 +1145,18 @@ export default function InfiniteMenu({ items = defaultItems, scale = 1.0 }: { it
 
                     <p className={`face-description ${isMoving ? 'inactive' : 'active'}`}> {activeItem.description}</p>
 
-                    <div onClick={handleButtonClick} className={`action-button ${isMoving ? 'inactive' : 'active'}`}>
-                        <p className="action-button-icon">&#x2197;</p>
-                    </div>
+                    {activeItem.link && activeItem.link !== '#' && (
+                        <a
+                            href={activeItem.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open ${activeItem.title} in a new tab`}
+                            tabIndex={isMoving ? -1 : 0}
+                            className={`action-button ${isMoving ? 'inactive' : 'active'}`}
+                        >
+                            <p className="action-button-icon" aria-hidden="true">&#x2197;</p>
+                        </a>
+                    )}
                 </>
             )}
         </div>

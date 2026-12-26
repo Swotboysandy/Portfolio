@@ -174,19 +174,19 @@ const ProjectsPage = () => {
                         <div className="relative h-[600px] w-full overflow-hidden rounded-xl border border-neutral-300/70 dark:border-zinc-800">
                             <InfiniteMenu
                                 items={[
-                                    { image: '/3d-projects/previews/House Ad.png.webp', link: '#', title: 'Modern Villa', description: 'Real estate visualization' },
-                                    { image: '/3d-projects/previews/Mars.jpg.webp', link: '#', title: 'The Red Planet', description: 'Mars terrain study' },
-                                    { image: '/3d-projects/previews/MountainForest.png.webp', link: '#', title: 'Alpine Wilderness', description: 'Environmental design' },
-                                    { image: '/3d-projects/previews/New project.jpg.webp', link: '#', title: 'Architectural Concept', description: 'Lighting & composition' },
-                                    { image: '/3d-projects/previews/Project mclaren.jpg.webp', link: '#', title: 'McLaren 720S', description: 'Automotive rendering' },
-                                    { image: '/3d-projects/previews/SAndymclarenn.png.webp', link: '#', title: 'Neon Racer', description: 'Custom vehicle shader' },
-                                    { image: '/3d-projects/previews/SandyMClaren.png.webp', link: '#', title: 'Automotive Studio', description: 'Studio lighting setup' },
-                                    { image: '/3d-projects/previews/Untitled.jpg.webp', link: '#', title: 'Grassland Cabin', description: 'Nature scene composition' },
-                                    { image: '/3d-projects/previews/moonnight.png.webp', link: '#', title: 'Moonlight Vista', description: 'Atmospheric night scene' },
-                                    { image: '/3d-projects/previews/moonnight2.png.webp', link: '#', title: 'Nightscape', description: 'Nocturnal lighting study' },
-                                    { image: '/3d-projects/previews/room project.png.webp', link: '#', title: 'Isometric Bedroom', description: 'Stylized interior design' },
-                                    { image: '/3d-projects/previews/shinchansany.png.webp', link: '#', title: 'Shinchan Reimagined', description: '3D Character modeling' },
-                                    { image: '/3d-projects/previews/untitled.png.webp', link: '#', title: 'Geometric Study', description: 'Abstract form exploration' },
+                                    { image: '/3d-projects/previews/House Ad.png.webp', link: '/3d-projects/House Ad.png', title: 'Modern Villa', description: 'Real estate visualization' },
+                                    { image: '/3d-projects/previews/Mars.jpg.webp', link: '/3d-projects/Mars.jpg', title: 'The Red Planet', description: 'Mars terrain study' },
+                                    { image: '/3d-projects/previews/MountainForest.png.webp', link: '/3d-projects/MountainForest.png', title: 'Alpine Wilderness', description: 'Environmental design' },
+                                    { image: '/3d-projects/previews/New project.jpg.webp', link: '/3d-projects/New project.jpg', title: 'Architectural Concept', description: 'Lighting & composition' },
+                                    { image: '/3d-projects/previews/Project mclaren.jpg.webp', link: '/3d-projects/Project mclaren.jpg', title: 'McLaren 720S', description: 'Automotive rendering' },
+                                    { image: '/3d-projects/previews/SAndymclarenn.png.webp', link: '/3d-projects/SAndymclarenn.png', title: 'Neon Racer', description: 'Custom vehicle shader' },
+                                    { image: '/3d-projects/previews/SandyMClaren.png.webp', link: '/3d-projects/SandyMClaren.png', title: 'Automotive Studio', description: 'Studio lighting setup' },
+                                    { image: '/3d-projects/previews/Untitled.jpg.webp', link: '/3d-projects/Untitled.jpg', title: 'Grassland Cabin', description: 'Nature scene composition' },
+                                    { image: '/3d-projects/previews/moonnight.png.webp', link: '/3d-projects/moonnight.png', title: 'Moonlight Vista', description: 'Atmospheric night scene' },
+                                    { image: '/3d-projects/previews/moonnight2.png.webp', link: '/3d-projects/moonnight2.png', title: 'Nightscape', description: 'Nocturnal lighting study' },
+                                    { image: '/3d-projects/previews/room project.png.webp', link: '/3d-projects/room project.png', title: 'Isometric Bedroom', description: 'Stylized interior design' },
+                                    { image: '/3d-projects/previews/shinchansany.png.webp', link: '/3d-projects/shinchansany.png', title: 'Shinchan Reimagined', description: '3D Character modeling' },
+                                    { image: '/3d-projects/previews/untitled.png.webp', link: '/3d-projects/untitled.png', title: 'Geometric Study', description: 'Abstract form exploration' },
                                 ]}
                             />
                         </div>

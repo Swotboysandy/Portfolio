@@ -32,7 +32,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" suppressHydrationWarning className="dark" style={{ colorScheme: 'dark' }}>
+        <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className="dark" style={{ colorScheme: 'dark' }}>
             <head>
                 {/* Apply a saved light-theme preference before first paint — avoids a flash of the wrong theme. Default (no saved preference) stays dark, matching the server-rendered class above. */}
                 <script

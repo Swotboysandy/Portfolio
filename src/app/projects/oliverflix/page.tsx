@@ -109,6 +109,7 @@ const OliverFlixPage = () => {
                             alt="OliverFlix wordmark"
                             width={1560}
                             height={720}
+                            sizes="(min-width: 42rem) calc(38.5rem - 2px), (min-width: 40rem) calc(100vw - 3.5rem - 2px), calc(100vw - 2.5rem - 2px)"
                             priority
                             className="relative w-full h-auto"
                         />
