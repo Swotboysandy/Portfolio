@@ -1,4 +1,5 @@
 "use client";
+import ImagePreview from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { mat4, quat, vec2, vec3 } from 'gl-matrix';
 import './InfiniteMenu.css';
@@ -364,7 +365,10 @@ function createProgram(gl: WebGL2RenderingContext, shaderSources: [string, strin
 
     [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach((type, ndx) => {
         const shader = createShader(gl, type, shaderSources[ndx]);
-        if (shader) gl.attachShader(program, shader);
+        if (shader) {
+            gl.attachShader(program, shader);
+            gl.deleteShader(shader); // Released with the linked program.
+        }
     });
 
     if (transformFeedbackVaryings) {
@@ -389,7 +393,7 @@ function createProgram(gl: WebGL2RenderingContext, shaderSources: [string, strin
     return null;
 }
 
-function makeVertexArray(gl: WebGL2RenderingContext, bufLocNumElmPairs: any[], indices: Uint16Array) {
+function makeVertexArray(gl: WebGL2RenderingContext, bufLocNumElmPairs: [WebGLBuffer | null, number, number][], indexBuffer: WebGLBuffer | null) {
     const va = gl.createVertexArray();
     gl.bindVertexArray(va);
 
@@ -400,11 +404,7 @@ function makeVertexArray(gl: WebGL2RenderingContext, bufLocNumElmPairs: any[], i
         gl.vertexAttribPointer(loc, numElem, gl.FLOAT, false, 0, 0);
     }
 
-    if (indices) {
-        const indexBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
 
     gl.bindVertexArray(null);
     return va;
@@ -422,11 +422,11 @@ function resizeCanvasToDisplaySize(canvas: HTMLCanvasElement) {
     return needResize;
 }
 
-function makeBuffer(gl: WebGL2RenderingContext, sizeOrData: BufferSource, usage: number) {
+function makeBuffer(gl: WebGL2RenderingContext, sizeOrData: BufferSource, usage: number, target: number = gl.ARRAY_BUFFER) {
     const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, sizeOrData, usage);
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindBuffer(target, buf);
+    gl.bufferData(target, sizeOrData, usage);
+    gl.bindBuffer(target, null);
     return buf;
 }
 
@@ -458,33 +458,58 @@ class ArcballControl {
     _rotationVelocity = 0;
     _combinedQuat = quat.create();
 
-    constructor(canvas: HTMLElement, updateCallback?: (deltaTime: number) => void) {
+    private readonly listeners = new AbortController();
+
+    dispose() {
+        this.listeners.abort();
+        this.canvas.style.touchAction = '';
+    }
+
+    constructor(canvas: HTMLElement, updateCallback: (deltaTime: number) => void, wake: () => void) {
         this.canvas = canvas;
         this.updateCallback = updateCallback || (() => null);
 
+        const options = { signal: this.listeners.signal };
+        let pointer: number | null = null;
         canvas.addEventListener('pointerdown', (e) => {
+            if (!e.isPrimary || pointer !== null) return;
+            pointer = e.pointerId;
             vec2.set(this.pointerPos, e.clientX, e.clientY);
             vec2.copy(this.previousPointerPos, this.pointerPos);
-            this.isPointerDown = true;
-        });
-        canvas.addEventListener('pointerup', () => {
-            this.isPointerDown = false;
-        });
-        canvas.addEventListener('pointerleave', () => {
-            this.isPointerDown = false;
-        });
-        canvas.addEventListener('pointermove', (e) => {
-            if (this.isPointerDown) {
-                vec2.set(this.pointerPos, e.clientX, e.clientY);
+            // Let the browser handle vertical touch swipes without starting a drag.
+            if (e.pointerType !== 'touch') {
+                this.isPointerDown = true;
+                wake();
             }
-        });
-        canvas.style.touchAction = 'none';
+        }, options);
+        const release = (e: PointerEvent) => {
+            if (pointer !== e.pointerId) return;
+            pointer = null;
+            this.isPointerDown = false;
+        };
+        canvas.addEventListener('pointerup', release, options);
+        canvas.addEventListener('pointerleave', release, options);
+        canvas.addEventListener('pointercancel', release, options);
+        canvas.addEventListener('lostpointercapture', release, options);
+        canvas.addEventListener('pointermove', (e) => {
+            if (pointer !== e.pointerId) return;
+            if (!this.isPointerDown) {
+                const dx = Math.abs(e.clientX - this.pointerPos[0]);
+                const dy = Math.abs(e.clientY - this.pointerPos[1]);
+                if (Math.max(dx, dy) < 6) return;
+                if (dy >= dx) return release(e);
+                this.isPointerDown = true;
+                wake();
+            }
+            vec2.set(this.pointerPos, e.clientX, e.clientY);
+        }, options);
+        canvas.style.touchAction = 'pan-y pinch-zoom';
     }
 
     update(deltaTime: number, targetFrameDuration = 16) {
         const timeScale = deltaTime / targetFrameDuration + 0.00001;
         let angleFactor = timeScale;
-        let snapRotation = quat.create();
+        const snapRotation = quat.create();
 
         if (this.isPointerDown) {
             const INTENSITY = 0.3 * timeScale;
@@ -579,11 +604,26 @@ class ArcballControl {
     }
 }
 
+type GalleryItem = {
+    image: string;
+    link: string;
+    title: string;
+    description: string;
+};
+
 class InfiniteGridMenu {
     TARGET_FRAME_DURATION = 1000 / 60;
     SPHERE_RADIUS = 2;
 
+    #visible = false;
     #time = 0;
+    #position = vec3.create();
+    #offset = vec3.create();
+    #rotation = mat4.create();
+    #origin = vec3.create();
+    #up = vec3.fromValues(0, 1, 0);
+    #depth = vec3.fromValues(0, 0, -this.SPHERE_RADIUS);
+    #lastOrientation: quat | null = null;
     #deltaTime = 0;
     #deltaFrames = 0;
     #frames = 0;
@@ -609,34 +649,45 @@ class InfiniteGridMenu {
     movementActive = false;
 
     canvas: HTMLCanvasElement;
-    items: any[];
+    items: GalleryItem[];
     onActiveItemChange: (index: number) => void;
     onMovementChange: (isMoving: boolean) => void;
     gl: WebGL2RenderingContext | null = null;
     viewportSize: vec2 = vec2.create();
     drawBufferSize: vec2 = vec2.create();
     discProgram: WebGLProgram | null = null;
-    discLocations: any;
-    discGeo: any;
-    discBuffers: any;
+    discLocations!: Record<`a${string}`, number> & Record<`u${string}`, WebGLUniformLocation | null>;
+    discGeo!: DiscGeometry;
+    discBuffers!: DiscGeometry['data'];
     discVAO: WebGLVertexArrayObject | null = null;
-    icoGeo: any;
+    icoGeo!: IcosahedronGeometry;
     instancePositions: vec3[] = [];
     DISC_INSTANCE_COUNT: number = 0;
     worldMatrix: mat4 = mat4.create();
     tex: WebGLTexture | null = null;
     atlasSize: number = 0;
-    control: any;
-    discInstances: any;
+    control!: ArcballControl;
+    #frame: number | null = null;
+    #buffers: (WebGLBuffer | null)[] = [];
+    discInstances!: {
+        matricesArray: Float32Array<ArrayBuffer>;
+        matrices: mat4[];
+        buffer: WebGLBuffer | null;
+    };
 
-    constructor(canvas: HTMLCanvasElement, items: any[], onActiveItemChange: (index: number) => void, onMovementChange: (isMoving: boolean) => void, onInit: ((instance: InfiniteGridMenu) => void) | null = null, scale = 1.0) {
+    constructor(canvas: HTMLCanvasElement, items: GalleryItem[], onActiveItemChange: (index: number) => void, onMovementChange: (isMoving: boolean) => void, scale = 1.0) {
         this.canvas = canvas;
         this.items = items || [];
         this.onActiveItemChange = onActiveItemChange || (() => { });
         this.onMovementChange = onMovementChange || (() => { });
         this.scaleFactor = scale;
         this.camera.position[2] = 3 * scale;
-        this.#init(onInit);
+        try {
+            this.#init();
+        } catch (error) {
+            this.dispose();
+            throw error;
+        }
     }
 
     resize() {
@@ -649,10 +700,46 @@ class InfiniteGridMenu {
         }
 
         this.#updateProjectionMatrix(gl);
+        this.#requestDraw();
     }
 
-    run(time = 0) {
-        this.#deltaTime = Math.min(32, time - this.#time);
+    dispose() {
+        if (this.#frame !== null) cancelAnimationFrame(this.#frame);
+        this.#frame = null;
+        this.control?.dispose();
+        const gl = this.gl;
+        if (!gl) return;
+        this.gl = null;
+        gl.useProgram(null);
+        gl.bindVertexArray(null);
+        gl.deleteVertexArray(this.discVAO);
+        for (const buffer of this.#buffers) gl.deleteBuffer(buffer);
+        gl.deleteBuffer(this.discInstances?.buffer ?? null);
+        gl.deleteTexture(this.tex);
+        gl.deleteProgram(this.discProgram);
+    }
+
+    setVisible(visible: boolean) {
+        this.#visible = visible;
+        if (visible) {
+            this.#requestDraw();
+        } else {
+            if (this.#frame !== null) cancelAnimationFrame(this.#frame);
+            this.#frame = null;
+            this.#time = 0;
+        }
+    }
+
+    #requestDraw = () => {
+        if (this.gl && this.#visible && this.#frame === null) {
+            this.#frame = requestAnimationFrame(this.#draw);
+        }
+    };
+
+    #draw = (time: number) => {
+        this.#frame = null;
+        if (!this.gl || !this.#visible) return;
+        this.#deltaTime = this.#time ? Math.min(32, time - this.#time) : this.TARGET_FRAME_DURATION;
         this.#time = time;
         this.#deltaFrames = this.#deltaTime / this.TARGET_FRAME_DURATION;
         this.#frames += this.#deltaFrames;
@@ -660,10 +747,18 @@ class InfiniteGridMenu {
         this.#animate(this.#deltaTime);
         this.#render();
 
-        requestAnimationFrame(t => this.run(t));
-    }
+        // Sleep once inertia, snapping and camera zoom have settled.
+        const snap = this.control.snapTargetDirection;
+        if (this.control.isPointerDown || this.smoothRotationVelocity > 0.0001 ||
+            Math.abs(this.camera.position[2] - 3 * this.scaleFactor) > 0.0001 ||
+            (snap && vec3.squaredDistance(snap, this.control.snapDirection) > 0.000001)) {
+            this.#requestDraw();
+        } else {
+            this.#time = 0;
+        }
+    };
 
-    #init(onInit: ((instance: InfiniteGridMenu) => void) | null) {
+    #init() {
         this.gl = this.canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
         const gl = this.gl;
         if (!gl) {
@@ -678,7 +773,8 @@ class InfiniteGridMenu {
             aModelNormal: 1,
             aModelUvs: 2,
             aInstanceMatrix: 3
-        })!;
+        });
+        if (!this.discProgram) throw new Error('Unable to link gallery shaders');
 
         this.discLocations = {
             aModelPosition: gl.getAttribLocation(this.discProgram, 'aModelPosition'),
@@ -698,14 +794,14 @@ class InfiniteGridMenu {
 
         this.discGeo = new DiscGeometry(56, 1);
         this.discBuffers = this.discGeo.data;
-        this.discVAO = makeVertexArray(
-            gl,
-            [
-                [makeBuffer(gl, this.discBuffers.vertices, gl.STATIC_DRAW), this.discLocations.aModelPosition, 3],
-                [makeBuffer(gl, this.discBuffers.uvs, gl.STATIC_DRAW), this.discLocations.aModelUvs, 2]
-            ],
-            this.discBuffers.indices
-        );
+        const positions = makeBuffer(gl, this.discBuffers.vertices, gl.STATIC_DRAW);
+        const uvs = makeBuffer(gl, this.discBuffers.uvs, gl.STATIC_DRAW);
+        const indices = makeBuffer(gl, this.discBuffers.indices, gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER);
+        this.#buffers = [positions, uvs, indices];
+        this.discVAO = makeVertexArray(gl, [
+            [positions, this.discLocations.aModelPosition, 3],
+            [uvs, this.discLocations.aModelUvs, 2]
+        ], indices);
 
         this.icoGeo = new IcosahedronGeometry();
         this.icoGeo.subdivide(1).spherize(this.SPHERE_RADIUS);
@@ -716,13 +812,11 @@ class InfiniteGridMenu {
         this.worldMatrix = mat4.create();
         this.#initTexture();
 
-        this.control = new ArcballControl(this.canvas, deltaTime => this.#onControlUpdate(deltaTime));
+        this.control = new ArcballControl(this.canvas, deltaTime => this.#onControlUpdate(deltaTime), this.#requestDraw);
 
         this.#updateCameraMatrix();
         this.#updateProjectionMatrix(gl);
         this.resize();
-
-        if (onInit) onInit(this);
     }
 
     #initTexture() {
@@ -732,54 +826,32 @@ class InfiniteGridMenu {
 
         const itemCount = Math.max(1, this.items.length);
         this.atlasSize = Math.ceil(Math.sqrt(itemCount));
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
         const cellSize = 512;
+        const size = this.atlasSize * cellSize;
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 
-        canvas.width = this.atlasSize * cellSize;
-        canvas.height = this.atlasSize * cellSize;
-
-        if (!ctx) return;
-
-        Promise.all(
-            this.items.map(
-                item =>
-                    new Promise((resolve) => {
-                        const img = new Image();
-                        img.crossOrigin = 'anonymous';
-                        img.onload = () => resolve(img);
-                        img.onerror = () => {
-                            // Return a placebo image in case of error to prevent halting
-                            const placeholder = document.createElement('canvas');
-                            placeholder.width = 1;
-                            placeholder.height = 1;
-                            resolve(placeholder);
-                        }
-                        img.src = item.image;
-                    })
-            )
-        ).then(images => {
-            images.forEach((img: any, i) => {
-                const cx = (i % this.atlasSize) * cellSize;
-                const cy = Math.floor(i / this.atlasSize) * cellSize;
-
-                const scale = Math.max(cellSize / img.width, cellSize / img.height);
-                const w = img.width * scale;
-                const h = img.height * scale;
-                const x = (cellSize - w) / 2;
-                const y = (cellSize - h) / 2;
-
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(cx, cy, cellSize, cellSize);
-                ctx.clip();
-                ctx.drawImage(img, cx + x, cy + y, w, h);
-                ctx.restore();
-            });
-
-            gl.bindTexture(gl.TEXTURE_2D, this.tex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
-            gl.generateMipmap(gl.TEXTURE_2D);
+        // Fill individual cells as they arrive. One stalled request must not hide the others.
+        this.items.forEach((item, index) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                if (!this.gl) return;
+                const x = (index % this.atlasSize) * cellSize;
+                const y = Math.floor(index / this.atlasSize) * cellSize;
+                let source: TexImageSource = img;
+                if (img.width !== cellSize || img.height !== cellSize) {
+                    const cell = document.createElement('canvas');
+                    cell.width = cell.height = cellSize;
+                    const side = Math.min(img.width, img.height);
+                    cell.getContext('2d')?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2,
+                        side, side, 0, 0, cellSize, cellSize);
+                    source = cell;
+                }
+                gl.bindTexture(gl.TEXTURE_2D, this.tex);
+                gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, source);
+                this.#requestDraw();
+            };
+            img.src = item.image;
         });
     }
 
@@ -816,26 +888,25 @@ class InfiniteGridMenu {
         const gl = this.gl;
         this.control.update(deltaTime, this.TARGET_FRAME_DURATION);
 
-        let positions = this.instancePositions.map(p => vec3.transformQuat(vec3.create(), p, this.control.orientation));
-        const scale = 0.25;
-        const SCALE_INTENSITY = 0.6;
-        positions.forEach((p, ndx) => {
-            const s = (Math.abs(p[2]) / this.SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
-            const finalScale = s * scale;
-            const matrix = mat4.create();
-            mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), vec3.negate(vec3.create(), p)));
-            mat4.multiply(matrix, matrix, mat4.targetTo(mat4.create(), [0, 0, 0], p, [0, 1, 0]));
-            mat4.multiply(matrix, matrix, mat4.fromScaling(mat4.create(), [finalScale, finalScale, finalScale]));
-            mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), [0, 0, -this.SPHERE_RADIUS]));
+        this.smoothRotationVelocity = this.control.rotationVelocity;
+        const orientation = this.control.orientation;
+        if (this.#lastOrientation && quat.exactEquals(this.#lastOrientation, orientation)) return;
+        this.#lastOrientation = quat.copy(this.#lastOrientation ?? quat.create(), orientation);
 
-            mat4.copy(this.discInstances.matrices[ndx], matrix);
-        });
+        for (let i = 0; i < this.instancePositions.length; i++) {
+            const p = vec3.transformQuat(this.#position, this.instancePositions[i], orientation);
+            const scale = 0.25 * (0.6 * Math.abs(p[2]) / this.SPHERE_RADIUS + 0.4);
+            const matrix = this.discInstances.matrices[i];
+            mat4.fromTranslation(matrix, vec3.negate(this.#offset, p));
+            mat4.multiply(matrix, matrix, mat4.targetTo(this.#rotation, this.#origin, p, this.#up));
+            mat4.scale(matrix, matrix, vec3.set(this.#offset, scale, scale, scale));
+            mat4.translate(matrix, matrix, this.#depth);
+        }
 
         gl.bindBuffer(gl.ARRAY_BUFFER, this.discInstances.buffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.discInstances.matricesArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, null);
 
-        this.smoothRotationVelocity = this.control.rotationVelocity;
     }
 
     #render() {
@@ -925,7 +996,10 @@ class InfiniteGridMenu {
             const nearestVertexIndex = this.#findNearestVertexIndex();
             if (nearestVertexIndex !== null) {
                 const itemIndex = nearestVertexIndex % Math.max(1, this.items.length);
-                this.onActiveItemChange(itemIndex);
+                if (this.nearestVertexIndex !== nearestVertexIndex) {
+                    this.nearestVertexIndex = nearestVertexIndex;
+                    this.onActiveItemChange(itemIndex);
+                }
                 const snapDirection = vec3.normalize(vec3.create(), this.#getVertexWorldPosition(nearestVertexIndex));
                 this.control.snapTargetDirection = snapDirection;
             }
@@ -970,30 +1044,58 @@ const defaultItems = [
     }
 ];
 
-export default function InfiniteMenu({ items = [], scale = 1.0 }: { items: any[], scale?: number }) {
+export default function InfiniteMenu({ items = defaultItems, scale = 1.0 }: { items: GalleryItem[], scale?: number }) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [activeItem, setActiveItem] = useState<any>(null);
+    const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
     const [isMoving, setIsMoving] = useState(false);
+    const [fallback, setFallback] = useState(false);
 
     useEffect(() => {
         const canvas = canvasRef.current;
         let sketch: InfiniteGridMenu | null = null;
 
         const handleActiveItem = (index: number) => {
-            const itemIndex = index % items.length;
-            setActiveItem(items[itemIndex]);
+            setActiveItem(items[index] ?? defaultItems[0]);
         };
 
-        if (canvas) {
-            sketch = new InfiniteGridMenu(
-                canvas,
-                items.length ? items : defaultItems,
-                handleActiveItem,
-                setIsMoving,
-                sk => sk.run(),
-                scale
-            );
-        }
+        if (!canvas || fallback) return;
+        let disposed = false;
+        let visibility: IntersectionObserver | undefined;
+        const start = () => {
+            if (disposed || sketch) return;
+            try {
+                sketch = new InfiniteGridMenu(
+                    canvas,
+                    items.length ? items : defaultItems,
+                    handleActiveItem,
+                    setIsMoving,
+                    scale
+                );
+            } catch (error) {
+                console.warn('Using static gallery preview', error);
+                setFallback(true);
+                return;
+            }
+            if (typeof IntersectionObserver === 'undefined') {
+                sketch.setVisible(true);
+            } else {
+                visibility = new IntersectionObserver(entries => {
+                    sketch?.setVisible(entries[entries.length - 1].isIntersecting);
+                });
+                visibility.observe(canvas);
+            }
+        };
+
+        const preload = typeof IntersectionObserver !== 'undefined'
+            ? new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    preload?.disconnect();
+                    start();
+                }
+            }, { rootMargin: '400px 0px' })
+            : null;
+        if (preload) preload.observe(canvas);
+        else start();
 
         const handleResize = () => {
             if (sketch) {
@@ -1001,13 +1103,30 @@ export default function InfiniteMenu({ items = [], scale = 1.0 }: { items: any[]
             }
         };
 
+        const handleContextLoss = () => setFallback(true);
+        canvas.addEventListener('webglcontextlost', handleContextLoss);
         window.addEventListener('resize', handleResize);
-        handleResize();
 
         return () => {
+            disposed = true;
+            preload?.disconnect();
+            canvas.removeEventListener('webglcontextlost', handleContextLoss);
             window.removeEventListener('resize', handleResize);
+            visibility?.disconnect();
+            sketch?.dispose();
         };
-    }, [items, scale]);
+    }, [items, scale, fallback]);
+
+    if (fallback) {
+        const preview = activeItem ?? items[0] ?? defaultItems[0];
+        return (
+            <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                <ImagePreview src={preview.image} alt="" fill unoptimized className="object-cover" />
+                <h2 className="face-title active">{preview.title}</h2>
+                <p className="face-description active">{preview.description}</p>
+            </div>
+        );
+    }
 
     const handleButtonClick = () => {
         if (!activeItem?.link) return;

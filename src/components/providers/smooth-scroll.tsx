@@ -1,13 +1,24 @@
 "use client";
 import { ReactLenis } from "lenis/react";
+import { useSyncExternalStore } from "react";
 
-// Momentum smooth-scrolling for the whole page. lerp controls how much the
-// viewport "catches up" to the target each frame — lower = smoother/floatier.
+const motionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribe(onChange: () => void) {
+    const media = window.matchMedia(motionQuery);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+}
+
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
+    const reduced = useSyncExternalStore(subscribe, () => window.matchMedia(motionQuery).matches, () => true);
+
+    // Keep the page mounted when the OS preference changes.
     return (
-        <ReactLenis root options={{ lerp: 0.09, smoothWheel: true, wheelMultiplier: 1 }}>
+        <>
+            {!reduced && <ReactLenis root options={{ lerp: 0.2, smoothWheel: true, wheelMultiplier: 1 }} />}
             {children}
-        </ReactLenis>
+        </>
     );
 }
 

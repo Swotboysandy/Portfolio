@@ -29,14 +29,14 @@ const ShinyText = ({
 
     return (
         <span
-            className={`inline ${className}`}
+            className={`inline shiny-white ${className}`}
             style={{
                 background: `linear-gradient(120deg, #e2e8f0 40%, #ffffff 50%, #e2e8f0 60%)`,
                 backgroundSize: '200% 100%',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 color: 'transparent',
-                animation: `shiny-text ${speed}s linear infinite`,
+                animationDuration: `${speed}s`,
             }}
         >
             {children}

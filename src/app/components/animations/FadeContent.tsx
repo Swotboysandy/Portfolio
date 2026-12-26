@@ -26,7 +26,7 @@ const FadeContent = ({
 }: FadeContentProps) => {
     return (
         <motion.div
-            className={className}
+            className={`fade-content ${className}`}
             initial={{ opacity: 0, ...OFFSET[direction] }}
             whileInView={{ opacity: 1, x: 0, y: 0 }}
             viewport={{ once: true, margin: "0px 0px -10% 0px" }}

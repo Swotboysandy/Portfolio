@@ -108,7 +108,7 @@ const ProjectsPage = () => {
                 {/* Projects List */}
                 <div className="space-y-3">
                     {projects.map((project, index) => (
-                        <FadeContent key={index} delay={index * 100}>
+                        <FadeContent key={index} delay={Math.min(index, 1) * 100}>
                             <TiltedCard tiltAmount={3}>
                                 <div className="group rounded-xl border border-neutral-300/70 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/30 px-5 py-4 transition-colors hover:border-neutral-400 dark:hover:border-zinc-700">
                                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -168,25 +168,25 @@ const ProjectsPage = () => {
                 </div>
 
                 {/* 3D & Creative Works */}
-                <FadeContent delay={500}>
+                <FadeContent>
                     <div className="mt-14">
                         <SectionLabel>3D &amp; Creative</SectionLabel>
                         <div className="relative h-[600px] w-full overflow-hidden rounded-xl border border-neutral-300/70 dark:border-zinc-800">
                             <InfiniteMenu
                                 items={[
-                                    { image: '/3d-projects/House Ad.png', link: '#', title: 'Modern Villa', description: 'Real estate visualization' },
-                                    { image: '/3d-projects/Mars.jpg', link: '#', title: 'The Red Planet', description: 'Mars terrain study' },
-                                    { image: '/3d-projects/MountainForest.png', link: '#', title: 'Alpine Wilderness', description: 'Environmental design' },
-                                    { image: '/3d-projects/New project.jpg', link: '#', title: 'Architectural Concept', description: 'Lighting & composition' },
-                                    { image: '/3d-projects/Project mclaren.jpg', link: '#', title: 'McLaren 720S', description: 'Automotive rendering' },
-                                    { image: '/3d-projects/SAndymclarenn.png', link: '#', title: 'Neon Racer', description: 'Custom vehicle shader' },
-                                    { image: '/3d-projects/SandyMClaren.png', link: '#', title: 'Automotive Studio', description: 'Studio lighting setup' },
-                                    { image: '/3d-projects/Untitled.jpg', link: '#', title: 'Grassland Cabin', description: 'Nature scene composition' },
-                                    { image: '/3d-projects/moonnight.png', link: '#', title: 'Moonlight Vista', description: 'Atmospheric night scene' },
-                                    { image: '/3d-projects/moonnight2.png', link: '#', title: 'Nightscape', description: 'Nocturnal lighting study' },
-                                    { image: '/3d-projects/room project.png', link: '#', title: 'Isometric Bedroom', description: 'Stylized interior design' },
-                                    { image: '/3d-projects/shinchansany.png', link: '#', title: 'Shinchan Reimagined', description: '3D Character modeling' },
-                                    { image: '/3d-projects/untitled.png', link: '#', title: 'Geometric Study', description: 'Abstract form exploration' },
+                                    { image: '/3d-projects/previews/House Ad.png.webp', link: '#', title: 'Modern Villa', description: 'Real estate visualization' },
+                                    { image: '/3d-projects/previews/Mars.jpg.webp', link: '#', title: 'The Red Planet', description: 'Mars terrain study' },
+                                    { image: '/3d-projects/previews/MountainForest.png.webp', link: '#', title: 'Alpine Wilderness', description: 'Environmental design' },
+                                    { image: '/3d-projects/previews/New project.jpg.webp', link: '#', title: 'Architectural Concept', description: 'Lighting & composition' },
+                                    { image: '/3d-projects/previews/Project mclaren.jpg.webp', link: '#', title: 'McLaren 720S', description: 'Automotive rendering' },
+                                    { image: '/3d-projects/previews/SAndymclarenn.png.webp', link: '#', title: 'Neon Racer', description: 'Custom vehicle shader' },
+                                    { image: '/3d-projects/previews/SandyMClaren.png.webp', link: '#', title: 'Automotive Studio', description: 'Studio lighting setup' },
+                                    { image: '/3d-projects/previews/Untitled.jpg.webp', link: '#', title: 'Grassland Cabin', description: 'Nature scene composition' },
+                                    { image: '/3d-projects/previews/moonnight.png.webp', link: '#', title: 'Moonlight Vista', description: 'Atmospheric night scene' },
+                                    { image: '/3d-projects/previews/moonnight2.png.webp', link: '#', title: 'Nightscape', description: 'Nocturnal lighting study' },
+                                    { image: '/3d-projects/previews/room project.png.webp', link: '#', title: 'Isometric Bedroom', description: 'Stylized interior design' },
+                                    { image: '/3d-projects/previews/shinchansany.png.webp', link: '#', title: 'Shinchan Reimagined', description: '3D Character modeling' },
+                                    { image: '/3d-projects/previews/untitled.png.webp', link: '#', title: 'Geometric Study', description: 'Abstract form exploration' },
                                 ]}
                             />
                         </div>
@@ -194,7 +194,7 @@ const ProjectsPage = () => {
                 </FadeContent>
 
                 {/* GitHub CTA */}
-                <FadeContent delay={600}>
+                <FadeContent>
                     <div className="mt-14 border-t border-neutral-300/70 dark:border-zinc-800/80 pt-8 text-center">
                         <p className="mb-4 text-sm text-neutral-500 dark:text-zinc-500">
                             More experiments and code snippets live on my GitHub.
