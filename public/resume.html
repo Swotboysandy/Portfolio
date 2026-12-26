@@ -323,9 +323,28 @@
     const el = document.getElementById('resume');
     const saved = localStorage.getItem(KEY);
     if (saved) el.innerHTML = saved;
-    el.addEventListener('input', () => localStorage.setItem(KEY, el.innerHTML));
+    let pendingSave = null;
+    function cancelSave() {
+      clearTimeout(pendingSave);
+      pendingSave = null;
+    }
+    function flushSave() {
+      if (pendingSave === null) return;
+      cancelSave();
+      localStorage.setItem(KEY, el.innerHTML);
+    }
+    el.addEventListener('input', () => {
+      cancelSave();
+      pendingSave = setTimeout(flushSave, 250);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushSave();
+    });
+    window.addEventListener('pagehide', flushSave);
+    window.addEventListener('beforeprint', flushSave);
     function resetResume() {
       if (confirm('Discard your edits and restore the original resume?')) {
+        cancelSave();
         localStorage.removeItem(KEY);
         location.reload();
       }
